@@ -1,4 +1,4 @@
-//You can edit ALL of the code here
+let allShows = [];
 let allEpisodes = [];
 const cache = {};
 
@@ -15,27 +15,107 @@ async function fetchWithCache(url) {
 // ─── Setup ─────
 async function setup() {
   try {
-    showLoading();
-    const shows = await fetchWithCache("https://api.tvmaze.com/shows");
-
-    populateShowSelector(shows);
-    setupShowSelector();
+    showLoading("shows");
+    allShows = await fetchWithCache("https://api.tvmaze.com/shows");
+    renderShows(allShows);
+    setupShowSearch();
+    setupShowJumpSelector();
+    populateShowJumpSelector(allShows);
     setupSearch();
     setupEpisodeSelector();
-
-    const showSelector = document.getElementById("show-selector");
-    const firstShowId = showSelector.options[1].value;
-    showSelector.value = firstShowId;
-
-    await loadEpisodesForShow(firstShowId);
+    document
+      .getElementById("back-button")
+      .addEventListener("click", switchToShowView);
   } catch (error) {
     showError(error.message);
   }
 }
 
-// ─── Populate show dropdown ───── //
-function populateShowSelector(shows) {
-  const selector = document.getElementById("show-selector");
+// ----- render show cards ----
+function renderShows(showsToDisplay) {
+  const container = document.getElementById("shows-root");
+  container.innerHTML = "";
+
+  document.getElementById("show-count").textContent =
+    `found ${showsToDisplay.length} shows`;
+
+  showsToDisplay.forEach((show) => {
+    const { id, name, image, summary, genres, status, rating, runtime } = show;
+
+    const card = document.createElement("div");
+    card.className = "show-card";
+    card.id = `show-${id}`;
+
+    const cleanSummary = summary
+      ? summary.replace(/<p>/g, "").replace(/<\/p>/g, "\n\n").trim()
+      : "No summary available.";
+
+    card.innerHTML = `
+      <h2 class="show-name">${name}</h2>
+      <div class="show-body">
+        <img src="${image?.medium ?? "https://via.placeholder.com/100x140?text=No+Image"}" alt="${name}" />
+        <p class="show-summary">${cleanSummary}</p>
+        <div class="show-meta">
+         <p><strong>Rated:</strong> ${rating?.average ?? "N/A"}</p>
+         <p><strong>Genres:</strong> ${genres && genres.length ? genres.join(" | ") : "N/A"}</p>
+         <p><strong>Status:</strong> ${status}</p>
+         <p><strong>Runtime:</strong> ${runtime ?? "N/A"}</p>
+        </div>
+      </div>
+    `;
+
+    card.querySelector(".show-name").addEventListener("click", async () => {
+      await loadEpisodesForShow(id);
+      switchToEpisodesView();
+    });
+
+    container.appendChild(card);
+  });
+}
+
+// ─── setup show search ─────
+function setupShowSearch() {
+  document
+    .getElementById("show-search-input")
+    .addEventListener("input", function () {
+      const term = this.value.toLowerCase();
+      console.log("searching for:", term);
+      console.log("allShows length:", allShows.length);
+
+      const filtered = allShows.filter(({ name, summary, genres }) => {
+        const cleanSummary = summary
+          ? summary.replace(/<[^>]+>/g, "").toLowerCase()
+          : "";
+        return (
+          name.toLowerCase().includes(term) ||
+          cleanSummary.includes(term) ||
+          (genres && genres.some((g) => g.toLowerCase().includes(term)))
+        );
+      });
+      renderShows(filtered);
+      populateShowJumpSelector(filtered);
+    });
+}
+
+// ─── Jump selector ─────
+function setupShowJumpSelector() {
+  document
+    .getElementById("show-jump-selector")
+    .addEventListener("change", function () {
+      if (!this.value) return;
+      const card = document.getElementById(`show-${this.value}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("highlighted");
+        setTimeout(() => card.classList.remove("highlighted"), 2000);
+      }
+      this.value = "";
+    });
+}
+
+function populateShowJumpSelector(shows) {
+  const selector = document.getElementById("show-jump-selector");
+  selector.innerHTML = '<option value="">Jump to show...</option>';
 
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
@@ -49,17 +129,42 @@ function populateShowSelector(shows) {
   });
 }
 
-// ----- Wire up show selector -----
-function setupShowSelector() {
-  const selector = document.getElementById("show-selector");
-  selector.addEventListener("change", async function () {
-    const showId = selector.value;
-    if (!showId) return;
+// ----- view switching ----
+function switchToEpisodesView() {
+  document.getElementById("shows-view").style.display = "none";
+  document.getElementById("episodes-view").style.display = "block";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-    document.getElementById("search-input").value = "";
-    document.getElementById("episode-selector").value = "";
+function switchToShowView() {
+  document.getElementById("episodes-view").style.display = "none";
+  document.getElementById("shows-view").style.display = "block";
 
-    await loadEpisodesForShow(showId);
+  document.getElementById("search-input").value = "";
+  document.getElementById("episode-selector").value = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ----- render episode cards ----
+function render(episodesToShow) {
+  const rootElem = document.getElementById("root");
+  rootElem.innerHTML = "";
+
+  const countElem = document.getElementById("episode-count");
+  const totalEpisodes = allEpisodes.length;
+  countElem.textContent = `Displaying ${episodesToShow.length}/${totalEpisodes} episodes`;
+  episodesToShow.forEach(({ name, season, number, image, summary }) => {
+    const seasonEpisode = `S${String(season).padStart(2, "0")}E${String(number).padStart(2, "0")}`;
+    const card = document.createElement("div");
+    card.className = "film-card";
+    card.id = `episode-${season}-${number}`;
+    card.innerHTML = `
+    <h3>${name} - ${seasonEpisode}</h3>
+    <img src="${image?.medium ?? "https://via.placeholder.com/210x295?text=No+Image"}" alt="${name}" />
+    <p> ${summary ?? "No summary available."} </p>
+    `;
+
+    rootElem.appendChild(card);
   });
 }
 
@@ -67,23 +172,28 @@ function setupShowSelector() {
 
 async function loadEpisodesForShow(showId) {
   try {
+    showLoading("episodes");
     allEpisodes = await fetchWithCache(
       `https://api.tvmaze.com/shows/${showId}/episodes`,
     );
     render(allEpisodes);
     populateEpisodeSelector();
+
+    document.getElementById("search-input").value = "";
   } catch (error) {
     showError(error.message);
   }
 }
 
 // ----- Loading -----
-function showLoading() {
-  const rootElem = document.getElementById("root");
-  rootElem.innerHTML = `<div class="loading">Loading episodes...</div>`;
-
-  const countElem = document.getElementById("episode-count");
-  countElem.textContent = `Loading...`;
+function showLoading(view = "shows") {
+  if (view === "shows") {
+    document.getElementById("shows-root").innerHTML =
+      `<div class="loading">Loading shows...</div>`;
+  } else {
+    document.getElementById("root").innerHTML =
+      `<div class="loading">Loading episodes...</div>`;
+  }
 }
 
 // ----- Error Handler ----
@@ -117,32 +227,6 @@ function filterEpisodes(searchTerm) {
   return filtered;
 }
 
-// ----- render ----
-function render(episodesToShow) {
-  const rootElem = document.getElementById("root");
-  rootElem.innerHTML = "";
-
-  const countElem = document.getElementById("episode-count");
-  const totalEpisodes = allEpisodes.length;
-  countElem.textContent = `Displaying ${episodesToShow.length}/${totalEpisodes} episodes`;
-  episodesToShow.forEach(({ name, season, number, image, summary }) => {
-    const seasonEpisode = `S${String(season).padStart(2, "0")}E${String(number).padStart(2, "0")}`;
-    const clone = document
-      .getElementById("film-template")
-      .content.cloneNode(true);
-
-    const card = clone.querySelector(".film-card");
-    card.id = `episode-${season}-${number}`;
-    clone.querySelector("h3").textContent = `${name} - ${seasonEpisode}`;
-    clone.querySelector("img").src =
-      image?.medium ?? "https://via.placeholder.com/210x295?text=No+Image";
-    clone.querySelector("img").alt = name;
-    clone.querySelector("p").innerHTML = summary;
-
-    rootElem.appendChild(clone);
-  });
-}
-
 function populateEpisodeSelector() {
   const selector = document.getElementById("episode-selector");
   selector.innerHTML = '<option value="">Select an episode...</option>';
@@ -169,7 +253,7 @@ function setupSearch() {
 function setupEpisodeSelector() {
   const selector = document.getElementById("episode-selector");
 
-  selector.addEventListener("change", function () {
+  selector.onchange = function () {
     const selectedValue = selector.value;
     if (selectedValue === "") {
       return;
@@ -186,7 +270,7 @@ function setupEpisodeSelector() {
       }, 2000);
     }
     selector.value = "";
-  });
+  };
 }
 
 window.onload = setup;

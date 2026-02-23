@@ -9,27 +9,32 @@
   </head>
 
   <body>
-    <div class="controls-container">
-       <select id="show-selector">
-        <option value="">Select a show...</option>
-      </select>
-      
-      <select id="episode-selector">
-      <option value="">Select an episode...</option>
-      </select>
-      <input type="text" id="search-input" placeholder="your search term..." />
-      <div id="episode-count">Displaying 0 episode(s)</div>
-    </div>
-    
-    <div id="root"></div>
-    <template id="film-template">
-      <div class="film-card">
-        <h3></h3>
-        <img>
-        <p></p>
+    <!--VIEW 1: Shows-->
+    <div id="shows-view">
+      <div class="controls-container">
+       <span class="filter-label">Filtering for</span>
+       <input type="text" id="show-search-input" placeholder="Search shows..." />
+       <span id="show-count">found 0 shows</span>
+       <select id="show-jump-selector">
+        <option value="">Jump to show...</option>
+       </select>
       </div>
-    </template>
-    
+      <div id="shows-root"></div>
+    </div>
+
+    <!--VIEW 2: Episodes-->
+    <div id="episodes-view" style="display:none">
+       <div class="controls-container">
+         <button id="back-button">Back to All Shows</button>
+         <select id="episode-selector">
+          <option value="">Select an episode...</option>
+         </select>
+         <input type="text" id="search-input" placeholder="your search term..." />
+        <div id="episode-count">Displaying 0 episode(s)</div>
+      </div>
+      <div id="root"></div>
+    </div>
+
     <footer>
       <p>Data Provided by <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVMaze.com</a>
       </p>
