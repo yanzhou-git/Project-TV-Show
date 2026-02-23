@@ -1,32 +1,89 @@
 //You can edit ALL of the code here
 let allEpisodes = [];
+const cache = {};
 
+// ─── Cache-aware fetch ─────
+async function fetchWithCache(url) {
+  if (cache[url]) return cache[url];
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+  const data = await response.json();
+  cache[url] = data;
+  return data;
+}
+
+// ─── Setup ─────
 async function setup() {
   try {
     showLoading();
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
+    const shows = await fetchWithCache("https://api.tvmaze.com/shows");
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    allEpisodes = await response.json();
-
-    render(allEpisodes);
-    populateEpisodeSelector();
+    populateShowSelector(shows);
+    setupShowSelector();
     setupSearch();
     setupEpisodeSelector();
+
+    const showSelector = document.getElementById("show-selector");
+    const firstShowId = showSelector.options[1].value;
+    showSelector.value = firstShowId;
+
+    await loadEpisodesForShow(firstShowId);
   } catch (error) {
     showError(error.message);
   }
 }
 
-// ----- Loading Indicator -----
+// ─── Populate show dropdown ───── //
+function populateShowSelector(shows) {
+  const selector = document.getElementById("show-selector");
+
+  const sorted = [...shows].sort((a, b) =>
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  );
+
+  sorted.forEach(({ id, name }) => {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = name;
+    selector.appendChild(option);
+  });
+}
+
+// ----- Wire up show selector -----
+function setupShowSelector() {
+  const selector = document.getElementById("show-selector");
+  selector.addEventListener("change", async function () {
+    const showId = selector.value;
+    if (!showId) return;
+
+    document.getElementById("search-input").value = "";
+    document.getElementById("episode-selector").value = "";
+
+    await loadEpisodesForShow(showId);
+  });
+}
+
+// ----- Fetch and render episodes for a given show -----
+
+async function loadEpisodesForShow(showId) {
+  try {
+    allEpisodes = await fetchWithCache(
+      `https://api.tvmaze.com/shows/${showId}/episodes`,
+    );
+    render(allEpisodes);
+    populateEpisodeSelector();
+  } catch (error) {
+    showError(error.message);
+  }
+}
+
+// ----- Loading -----
 function showLoading() {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = `<div class="loading">Loading episodes...</div>`;
 
   const countElem = document.getElementById("episode-count");
-  countElem.textCOntent = `Loading...`;
+  countElem.textContent = `Loading...`;
 }
 
 // ----- Error Handler ----
@@ -42,6 +99,7 @@ function showError(message) {
   countElem.textContent = "Error loading episodes";
 }
 
+// ----- filter ----
 function filterEpisodes(searchTerm) {
   if (searchTerm === "") {
     return allEpisodes;
@@ -51,12 +109,15 @@ function filterEpisodes(searchTerm) {
 
   const filtered = allEpisodes.filter(({ name, summary }) => {
     const nameMatch = name.toLowerCase().includes(lowerSearchTerm);
-    const summaryMatch = summary.toLowerCase().includes(lowerSearchTerm);
+    const summaryMatch = summary
+      ? summary.toLowerCase().includes(lowerSearchTerm)
+      : false;
     return nameMatch || summaryMatch;
   });
   return filtered;
 }
 
+// ----- render ----
 function render(episodesToShow) {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = "";
@@ -73,7 +134,8 @@ function render(episodesToShow) {
     const card = clone.querySelector(".film-card");
     card.id = `episode-${season}-${number}`;
     clone.querySelector("h3").textContent = `${name} - ${seasonEpisode}`;
-    clone.querySelector("img").src = image.medium;
+    clone.querySelector("img").src =
+      image?.medium ?? "https://via.placeholder.com/210x295?text=No+Image";
     clone.querySelector("img").alt = name;
     clone.querySelector("p").innerHTML = summary;
 
