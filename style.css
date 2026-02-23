@@ -1,5 +1,23 @@
+:root {
+  --bg: #cbf3f0;
+  --card-bg: #2ec4b6;
+  --navbar-bg: #ffffff;
+  --text: #111111;
+  --subtext: #444444;
+  --meta-bg: #ffbf69;
+  --border: #dddddd;
+  --accent: #ff9f1c;
+  --footer-bg: #111111;
+  --footer-text: #ffffff;
+  --footer-link: #ffffff;
+  --shadow-card: rgba(159, 158, 158, 0.8);
+  --shadow-hover: rgba(0, 0, 0, 0.15);
+  --shadow-highlight: #ff9f1c;
+  --shadow-navbar: rgba(0, 0, 0, 0.1);
+}
+
 body {
-  background-color: #edecec;
+  background-color: var(--bg);
   margin: 0;
   padding: 0;
 }
@@ -10,50 +28,43 @@ body {
   align-items: center;
   gap: 15px;
   padding: 20px 50px;
-  background-color: white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: var(--navbar-bg);
+  box-shadow: 0 2px 4px var(--shadow-navbar);
   flex-wrap: wrap;
 }
 
 .filter-label {
   font-size: 14px;
-  color: #555;
+  color: var(--subtext);
   white-space: nowrap;
 }
-
 
 /* ─── Selectors ─── */
 #show-jump-selector {
   flex: 1;
   min-width: 200px;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 14px;
-  background-color: white;
+  background-color: var(--card-bg);
   cursor: pointer;
-}
-
-#show-jump-selector:focus {
-  outline: none;
-  border-color: #007bff;
-  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
 #episode-selector {
   width: 100%;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 14px;
-  background-color: white;
+  background-color: var(--card-bg);
   cursor: pointer;
 }
 
 #show-jump-selector:focus,
 #episode-selector:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
@@ -63,7 +74,7 @@ body {
   flex: 1;
   min-width: 200px;
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 14px;
 }
@@ -71,30 +82,30 @@ body {
 #show-search-input:focus,
 #search-input:focus {
   outline: none;
-  border-color: #007bff;
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
 }
 
 /* ─── Back button ─── */
 #back-button {
   padding: 10px 15px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 14px;
-  background-color: white;
+  background-color: var(--card-bg);
   cursor: pointer;
   white-space: nowrap;
 }
 
 #back-button:hover {
-  background-color: #007bff;
+  background-color: var(--accent);
   color: white;
-  border-color: #007bff;
+  border-color: var(--accent);
 }
 
 #episode-count {
   font-weight: bold;
-  color: #333;
+  color: var(--text);
   white-space: nowrap;
   padding: 10px;
 }
@@ -108,32 +119,38 @@ body {
 }
 
 .show-card {
-  background: white;
+  background: var(--card-bg);
   border-radius: 5px;
-  box-shadow: 0 2px 6px rgba(159, 158, 158, 0.8);
+  box-shadow: 0 2px 6px var(--shadow-card);
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 15px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.show-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px var(--shadow-hover);
 }
 
 .show-card.highlighted {
-  border: 3px solid #007bff;
-  box-shadow: 0 0 20px rgba(0, 123, 255, 0.5);
-  transform: scale(1.05);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 20px var(--shadow-highlight);
+  transform: scale(1.02);
   transition: all 0.3s ease;
 }
 
 .show-name {
   cursor: pointer;
-  color: #111;
+  color: var(--text);
   margin: 0;
   font-size: 22px;
 }
 
 .show-name:hover {
   text-decoration: underline;
-  color: #007bff;
+  color: var(--accent);
 }
 
 .show-body {
@@ -153,8 +170,8 @@ body {
 .show-summary {
   flex: 1;
   font-size: 14px;
-  color: #444;
-  font-family: inherit;  
+  color: var(--subtext);
+  font-family: inherit;
   white-space: pre-wrap;
   margin: 0;
 }
@@ -162,8 +179,8 @@ body {
 .show-meta {
   flex-shrink: 0;
   width: 180px;
-  background: #f9f9f9;
-  border: 1px solid #ddd;
+  background: var(--meta-bg);
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 15px;
   font-size: 14px;
@@ -172,12 +189,12 @@ body {
 
 .show-meta p {
   margin: 0 0 8px 0;
-  color: #333;
+  color: var(--subtext);
 }
 
 /* ─── Episodes grid ─── */
 #root {
-  color: black;
+  color: var(--text);
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 50px;
@@ -192,13 +209,19 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  background-color: white;
-  box-shadow: 0 2px 6px rgba(159, 158, 158, 0.8);
+  background-color: var(--card-bg);
+  box-shadow: 0 2px 6px var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.film-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px var(--shadow-hover);
 }
 
 .film-card.highlighted {
-  border: 3px solid #007bff;
-  box-shadow: 0 0 20px rgba(0, 123, 255, 0.5);
+  border: 3px solid var(--accent);
+  box-shadow: 0 0 20px var(--shadow-highlight);
   transform: scale(1.05);
   transition: all 0.3s ease;
 }
@@ -207,7 +230,7 @@ body {
   text-align: center;
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid black;
+  border: 1px solid var(--text);
   border-radius: 5px;
   padding: 20px;
 }
@@ -227,7 +250,7 @@ body {
 
 /* ─── Footer ─── */
 footer {
-  background-color: black;
+  background-color: var(--footer-bg);
   text-align: center;
   padding: 20px;
   margin-top: 50px;
@@ -235,12 +258,12 @@ footer {
 
 footer p {
   margin: 0;
-  color: white;
+  color: var(--footer-text);
   font-size: 14px;
 }
 
 footer a {
-  color: #007bff;
+  color: var(--footer-link);
   font-weight: bold;
 }
 
