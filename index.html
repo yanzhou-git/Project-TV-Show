@@ -9,12 +9,14 @@
   </head>
 
   <body>
+    <main>
     <!--VIEW 1: Shows-->
     <div id="shows-view">
       <div class="controls-container">
        <span class="filter-label">Filtering for</span>
        <input type="text" id="show-search-input" placeholder="Search shows..." />
        <span id="show-count">found 0 shows</span>
+       <label for="show-jump-selector" class="visually-hidden">Jump to show</label>
        <select id="show-jump-selector">
         <option value="">Jump to show...</option>
        </select>
@@ -34,7 +36,7 @@
       </div>
       <div id="root"></div>
     </div>
-
+    </main>
     <footer>
       <p>Data Provided by <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVMaze.com</a>
       </p>

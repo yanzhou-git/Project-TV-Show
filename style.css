@@ -2,11 +2,11 @@
   --bg: #cbf3f0;
   --card-bg: #2ec4b6;
   --navbar-bg: #ffffff;
-  --text: #111111;
-  --subtext: #444444;
-  --meta-bg: #ffbf69;
+  --text: #000000;
+  --subtext: #1a1a1a;
+ --meta-bg: #ffbf69;
   --border: #dddddd;
-  --accent: #ff9f1c;
+  --accent: #c75000; 
   --footer-bg: #111111;
   --footer-text: #ffffff;
   --footer-link: #ffffff;
@@ -49,6 +49,17 @@ body {
   font-size: 14px;
   background-color: var(--card-bg);
   cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 #episode-selector {
